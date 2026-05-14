@@ -1,10 +1,13 @@
 package com.myorg;
 
-import software.constructs.Construct;
+import java.util.Arrays;
+
 import software.amazon.awscdk.Stack;
 import software.amazon.awscdk.StackProps;
-// import software.amazon.awscdk.Duration;
-// import software.amazon.awscdk.services.sqs.Queue;
+import software.amazon.awscdk.services.ec2.SubnetConfiguration;
+import software.amazon.awscdk.services.ec2.SubnetType;
+import software.amazon.awscdk.services.ec2.Vpc;
+import software.constructs.Construct;
 
 public class NearmadeInfrastructureStack extends Stack {
     public NearmadeInfrastructureStack(final Construct scope, final String id) {
@@ -14,11 +17,22 @@ public class NearmadeInfrastructureStack extends Stack {
     public NearmadeInfrastructureStack(final Construct scope, final String id, final StackProps props) {
         super(scope, id, props);
 
-        // The code that defines your stack goes here
-
-        // example resource
-        // final Queue queue = Queue.Builder.create(this, "NearmadeInfrastructureQueue")
-        //         .visibilityTimeout(Duration.seconds(300))
-        //         .build();
+        // 1. Create isolated virtual network (VPC)
+        Vpc nearmadeVpc = Vpc.Builder.create(this, "NearmadeProducerVpc")
+                .maxAzs(2) // Span across 2 Availability Zones for high availability
+                .natGateways(0) 
+                .subnetConfiguration(Arrays.asList(
+                        //  
+                        SubnetConfiguration.builder()
+                                .subnetType(SubnetType.PUBLIC)
+                                .name("PublicLobby")
+                                .build(),
+                        //Completely disconnected from the internet
+                        SubnetConfiguration.builder()
+                                .subnetType(SubnetType.PRIVATE_ISOLATED)
+                                .name("PrivateVault")
+                                .build()
+                ))
+                .build();
     }
 }
