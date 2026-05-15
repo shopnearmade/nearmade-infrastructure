@@ -29,5 +29,8 @@ public class NearmadePipelineStack extends Stack {
                         ))
                         .build())
                 .build();
+
+        // deploy VPC Blueprint into a "Beta" environment
+        pipeline.addStage(new NearmadeInfrastructureStage(this, "Beta", null));
     }
 }
