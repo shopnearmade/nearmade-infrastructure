@@ -5,8 +5,11 @@ import java.util.Arrays;
 import software.amazon.awscdk.Stack;
 import software.amazon.awscdk.StackProps;
 import software.amazon.awscdk.services.ec2.SubnetConfiguration;
+import software.amazon.awscdk.services.ec2.SubnetSelection;
 import software.amazon.awscdk.services.ec2.SubnetType;
 import software.amazon.awscdk.services.ec2.Vpc;
+import software.amazon.awscdk.services.ec2.VpcEndpointService;
+import software.amazon.awscdk.services.elasticloadbalancingv2.NetworkLoadBalancer;
 import software.constructs.Construct;
 
 public class NearmadeInfrastructureStack extends Stack {
@@ -33,6 +36,19 @@ public class NearmadeInfrastructureStack extends Stack {
                                 .name("PrivateVault")
                                 .build()
                 ))
+                .build();
+
+        // 2. Create a Network Load Balancer (NLB) in the Private Vault subnets
+        NetworkLoadBalancer nlb = NetworkLoadBalancer.Builder.create(this, "NearmadeNLB")
+                .vpc(nearmadeVpc)
+                .internetFacing(false) // Keep it strictly private!
+                .vpcSubnets(SubnetSelection.builder().subnetType(SubnetType.PRIVATE_ISOLATED).build())
+                .build();
+
+        // 3. Create the PrivateLink Endpoint Service and attach the NLB to it
+        VpcEndpointService endpointService = VpcEndpointService.Builder.create(this, "NearmadeEndpointService")
+                .vpcEndpointServiceLoadBalancers(Arrays.asList(nlb))
+                .acceptanceRequired(true) // Require manual approval for new connections 
                 .build();
     }
 }
