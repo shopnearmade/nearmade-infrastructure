@@ -40,7 +40,7 @@ To deploy this infrastructure to your own AWS environment, ensure you have the f
 
 Clone the repository and install dependencies:
 ```bash
-git clone https://github.com/yourusername/nearmade-infrastructure.git
+git clone https://github.com/shopnearmade/nearmade-infrastructure.git
 cd nearmade-infrastructure
 mvn clean install
 ```
