@@ -22,7 +22,7 @@ public class NearmadeInfrastructureStack extends Stack {
 
         // 1. Create isolated virtual network (VPC)
         Vpc nearmadeVpc = Vpc.Builder.create(this, "NearmadeProducerVpc")
-                .maxAzs(2) // Span across 2 Availability Zones for high availability
+                .maxAzs(2) //across 2 Availability zones for high availability
                 .natGateways(0) 
                 .subnetConfiguration(Arrays.asList(
                         //  
